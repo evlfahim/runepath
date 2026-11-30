@@ -29,7 +29,7 @@ Core engine (ray-tracing, level model, win logic) is a dependency-free TypeScrip
 ## Steps
 - [x] 1. Scaffold project: npm init, install typescript, vite, vitest; add tsconfig and vitest config
 - [x] 2. Write core engine types: grid, pieces (prism/mirror/lens/target/rune), level schema
-- [ ] 3. Implement ray-tracing: step the beam cell-by-cell, apply reflection/refraction rules, detect target hit and absorption
+- [x] 3. Implement ray-tracing: step the beam cell-by-cell, apply reflection/refraction rules, detect target hit and absorption
 - [ ] 4. Implement level loading/validation from JSON and a few starter levels
 - [ ] 5. Write unit tests for ray-tracing and win detection (vitest)
 - [ ] 6. Build canvas renderer: draw grid, pieces, and the live beam path with glow
