@@ -37,4 +37,4 @@ Core engine (ray-tracing, level model, win logic) is a dependency-free TypeScrip
 - [x] 8. Add level picker, move/time tracking, win overlay, and hint system
 - [x] 9. Add level editor: edit pieces/targets on canvas, export level JSON
 - [x] 10. Add responsive layout, touch support, and polish (animations, sound optional)
-- [ ] 11. Add README: how to run (npm install && npm run dev), how to build, how to use the level editor, and how to wrap the engine as a plugin
+- [x] 11. Add README: how to run (npm install && npm run dev), how to build, how to use the level editor, and how to wrap the engine as a plugin
