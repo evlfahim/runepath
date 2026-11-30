@@ -27,7 +27,7 @@ TypeScript + Vite + Canvas 2D (no paid services, runs locally via npm)
 Core engine (ray-tracing, level model, win logic) is a dependency-free TypeScript module with no DOM imports; the UI is a thin canvas/DOM layer on top. Wrap as a plugin by importing the engine package and mounting it into any host page/app (e.g., a browser extension or game shell) with a small adapter for input and rendering.
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, install typescript, vite, vitest; add tsconfig and vitest config
+- [x] 1. Scaffold project: npm init, install typescript, vite, vitest; add tsconfig and vitest config
 - [ ] 2. Write core engine types: grid, pieces (prism/mirror/lens/target/rune), level schema
 - [ ] 3. Implement ray-tracing: step the beam cell-by-cell, apply reflection/refraction rules, detect target hit and absorption
 - [ ] 4. Implement level loading/validation from JSON and a few starter levels
