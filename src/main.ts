@@ -1,5 +1,6 @@
-import { listStarterLevels, loadStarterLevelByIndex } from './engine';
+import { listStarterLevels, loadStarterLevelByIndex, parseLevelJson } from './engine';
 import { Game } from './ui/game';
+import { Editor, EDITOR_PALETTE } from './ui/editor';
 
 const app = document.getElementById('app');
 if (app) {
@@ -17,6 +18,14 @@ if (app) {
       <button id="hint-btn" type="button">Hint</button>
       <button id="reset-btn" type="button">Reset</button>
       <button id="next-btn" type="button">Next</button>
+      <button id="edit-btn" type="button">Edit</button>
+    </div>
+    <div class="toolbar editor-toolbar hidden">
+      <span class="editor-label">Piece:</span>
+      <span id="palette" class="palette"></span>
+      <button id="export-btn" type="button">Export JSON</button>
+      <button id="import-btn" type="button">Import JSON</button>
+      <button id="editor-done-btn" type="button">Done</button>
     </div>
     <div class="stage">
       <canvas id="board"></canvas>
@@ -29,6 +38,7 @@ if (app) {
       </div>
     </div>
     <div id="hint-panel" class="hint-panel hidden"></div>
+    <div id="editor-status" class="editor-status hidden"></div>
     <p class="hint">Click / tap a piece to rotate · Arrows move cursor · Space/E rotate · Q rotate back · R reset · H hint</p>
   `;
 }
@@ -41,6 +51,13 @@ const picker = document.getElementById('level-picker') as HTMLSelectElement | nu
 const hintBtn = document.getElementById('hint-btn');
 const resetBtn = document.getElementById('reset-btn');
 const nextBtn = document.getElementById('next-btn');
+const editBtn = document.getElementById('edit-btn');
+const editorToolbar = document.querySelector('.editor-toolbar');
+const paletteEl = document.getElementById('palette');
+const exportBtn = document.getElementById('export-btn');
+const importBtn = document.getElementById('import-btn');
+const editorDoneBtn = document.getElementById('editor-done-btn');
+const editorStatus = document.getElementById('editor-status');
 const winOverlay = document.getElementById('win-overlay');
 const winStats = document.getElementById('win-stats');
 const winNext = document.getElementById('win-next');
@@ -52,6 +69,8 @@ let startTime = performance.now();
 let elapsed = 0;
 let completed = false;
 let game: Game | null = null;
+let editor: Editor | null = null;
+let mode: 'play' | 'edit' = 'play';
 
 function formatTime(ms: number): string {
   const total = Math.floor(ms / 1000);
@@ -95,7 +114,91 @@ function loadLevel(index: number) {
   } else if (canvas) {
     game = new Game(canvas, level, updateHud);
   }
+  if (editor) editor.loadLevel(level);
   updateHud();
+}
+
+function setMode(next: 'play' | 'edit') {
+  mode = next;
+  const isEdit = next === 'edit';
+  editorToolbar?.classList.toggle('hidden', !isEdit);
+  hintBtn?.classList.toggle('hidden', isEdit);
+  resetBtn?.classList.toggle('hidden', isEdit);
+  nextBtn?.classList.toggle('hidden', isEdit);
+  picker?.classList.toggle('hidden', isEdit);
+  winOverlay?.classList.add('hidden');
+  hintPanel?.classList.add('hidden');
+  if (isEdit) {
+    if (!editor && canvas) {
+      editor = new Editor(canvas, game?.state.level ?? loadStarterLevelByIndex(levelIndex)!, () => updateEditorStatus());
+    }
+    if (editor && game) editor.loadLevel(game.state.level);
+    renderPalette();
+    updateEditorStatus();
+    if (statusEl) statusEl.textContent = 'Editing';
+  } else {
+    if (game && editor) {
+      game.loadLevel(editor.level);
+    }
+    updateHud();
+  }
+}
+
+function renderPalette() {
+  if (!paletteEl || !editor) return;
+  paletteEl.innerHTML = EDITOR_PALETTE.map((t, i) =>
+    `<button type="button" data-type="${t}" class="${editor!.selectedType === t ? 'active' : ''}">${i + 1} ${t}</button>`,
+  ).join('');
+  paletteEl.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = (btn as HTMLButtonElement).dataset.type as typeof EDITOR_PALETTE[number];
+      if (editor && t) {
+        editor.selectedType = t;
+        renderPalette();
+      }
+    });
+  });
+}
+
+function updateEditorStatus() {
+  if (!editor || !editorStatus) return;
+  const v = editor.validate();
+  if (v.ok) {
+    editorStatus.textContent = 'Level valid ✓';
+    editorStatus.className = 'editor-status ok';
+  } else {
+    editorStatus.textContent = 'Errors: ' + v.errors.join('; ');
+    editorStatus.className = 'editor-status error';
+  }
+  editorStatus.classList.remove('hidden');
+}
+
+function exportJson() {
+  if (!editor) return;
+  const json = editor.exportJson();
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${editor.level.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'level'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJson() {
+  const text = prompt('Paste level JSON:', editor?.exportJson() ?? '{}');
+  if (!text) return;
+  const result = parseLevelJson(text);
+  if (!result.ok || !result.level) {
+    if (editorStatus) {
+      editorStatus.textContent = 'Import failed: ' + result.errors.join('; ');
+      editorStatus.className = 'editor-status error';
+      editorStatus.classList.remove('hidden');
+    }
+    return;
+  }
+  if (editor) editor.loadLevel(result.level);
+  updateEditorStatus();
 }
 
 if (canvas && levels.length > 0) {
@@ -114,7 +217,12 @@ if (canvas && levels.length > 0) {
   });
   nextBtn?.addEventListener('click', () => loadLevel((levelIndex + 1) % levels.length));
   winNext?.addEventListener('click', () => loadLevel((levelIndex + 1) % levels.length));
+  editBtn?.addEventListener('click', () => setMode(mode === 'edit' ? 'play' : 'edit'));
+  editorDoneBtn?.addEventListener('click', () => setMode('play'));
+  exportBtn?.addEventListener('click', exportJson);
+  importBtn?.addEventListener('click', importJson);
   window.addEventListener('keydown', (e) => {
+    if (mode === 'edit') return;
     if (e.key === 'h' || e.key === 'H') toggleHint();
     if (e.key === 'n' || e.key === 'N') loadLevel((levelIndex + 1) % levels.length);
   });
@@ -140,7 +248,9 @@ if (canvas && levels.length > 0) {
   resize();
 
   const frame = (t: number) => {
-    if (game) {
+    if (mode === 'edit' && editor) {
+      editor.draw((t % 2000) / 2000);
+    } else if (game) {
       game.draw((t % 2000) / 2000);
       if (!completed) {
         if (timeEl) timeEl.textContent = `Time: ${formatTime(performance.now() - startTime)}`;

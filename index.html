@@ -25,6 +25,15 @@
       .win-card h2 { margin: 0 0 8px; color: #55ff99; letter-spacing: 2px; }
       .win-card p { color: #8a93b8; margin: 0 0 14px; }
       .win-card button { background: #55ff99; color: #070912; border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+      .editor-toolbar { flex-wrap: wrap; }
+      .editor-label { color: #8a93b8; font-size: 12px; }
+      .palette { display: flex; gap: 4px; flex-wrap: wrap; }
+      .palette button { background: #1a1f36; color: #e8ecff; border: 1px solid #2a3157; border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
+      .palette button.active { background: #2a3157; border-color: #7ee0ff; color: #7ee0ff; }
+      .editor-status { width: min(92vw, 720px); font-size: 12px; padding: 6px 10px; border-radius: 8px; }
+      .editor-status.ok { background: rgba(85,255,153,0.12); color: #55ff99; border: 1px solid rgba(85,255,153,0.3); }
+      .editor-status.error { background: rgba(255,85,102,0.12); color: #ff5566; border: 1px solid rgba(255,85,102,0.3); }
+      .hidden { display: none !important; }
       .hint-panel { width: min(92vw, 720px); background: #141830; border: 1px solid #2a3157; border-radius: 10px; padding: 10px 14px; color: #c8d0f0; font-size: 13px; }
     </style>
   </head>
