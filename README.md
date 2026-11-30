@@ -1,10 +1,34 @@
 # RunePath
 
-A browser optics puzzle: rotate prisms and mirrors to bend glowing runes through a maze of glass until each rune reaches its matching target.
+**A browser optics puzzle where you rotate prisms and mirrors to bend glowing runes through a maze of glass until each rune reaches its matching target.**
+
+![RunePath desktop](docs/screenshots/desktop.png)
+
+![RunePath mobile](docs/screenshots/mobile.png)
 
 Light is the mechanic — runes emit beams, mirrors reflect them, prisms bend them, lenses redirect them, and targets absorb them. No hardware, no accounts, runs locally.
 
-## Quick start
+## Why RunePath?
+
+| Alternative | What it does | What RunePath adds |
+| --- | --- | --- |
+| quantum-game | Real physics, no puzzle loop | A clear goal, levels, and scoring on top of real optics (reflection/refraction) |
+| Fifteen_puzzle_maker | Single-mechanic sliding tiles | Multi-step light-path reasoning with multiple runes and targets |
+| ar-browser-sudoku | Camera/OCR heavy, not game-first | Pure light-mechanic game, no hardware dependency |
+| rungeon / ARC-Interactive | Generic puzzle shells | Light itself is the mechanic, with a live path preview and a level editor |
+
+## Features
+
+- Grid-based prism/mirror/lens board with click-to-rotate pieces
+- Real ray-tracing: reflection, refraction (bending), and absorption at targets
+- Multiple colored runes, each with a matching target; live beam path preview
+- Level editor (JSON) plus a built-in level picker and progression
+- Score/moves/time tracking, win detection, and per-level hints
+- Pure TypeScript core engine separate from the DOM/canvas UI
+- Keyboard + touch controls, responsive canvas rendering
+- Export/import levels as JSON for sharing
+
+## Install and run
 
 ```bash
 npm install
@@ -12,8 +36,6 @@ npm run dev
 ```
 
 Then open the printed local URL (default `http://localhost:5173/`).
-
-## Scripts
 
 | Command | What it does |
 | --- | --- |
@@ -83,6 +105,14 @@ src/ui/       Thin DOM/canvas layer
 tests/         Vitest suite for the engine
 ```
 
+## Tests
+
+```bash
+npm test
+```
+
+The suite covers ray-tracing (reflection, refraction, absorption, loops), level schema validation, win detection, and starter-level integrity.
+
 ## Wrapping the engine as a plugin
 
 The `src/engine` module is dependency-free and DOM-free — it can be imported into any host page, app, or extension. It exports the full public API from `src/engine/index.ts`:
@@ -122,11 +152,3 @@ To ship it as a plugin:
 3. Keep the host free of engine internals — the engine owns ray-tracing, validation, and win logic; the host owns input, rendering, and persistence.
 
 The engine has no DOM imports, so it runs in browsers, Node, workers, and tests unchanged.
-
-## Testing
-
-```bash
-npm test
-```
-
-The suite covers ray-tracing (reflection, refraction, absorption, loops), level schema validation, win detection, and starter-level integrity.
