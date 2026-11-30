@@ -124,7 +124,7 @@ export class Game {
     this.state.moves += 1;
   }
 
-  private reset() {
+  reset() {
     this.state.level = cloneLevel(this.initial);
     this.state.moves = 0;
     this.state.selected = null;
