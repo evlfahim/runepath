@@ -4,6 +4,7 @@
 import type { Level, Piece, PieceType, Pos } from '../engine';
 import { cloneLevel, pieceAt, traceLevel, validateLevelJson, levelToJson, normalizeRotation } from '../engine';
 import { computeMetrics, render } from './renderer';
+import type { SoundFX } from './sound';
 
 export const EDITOR_PALETTE: PieceType[] = ['rune', 'target', 'mirror', 'prism', 'lens', 'wall', 'empty'];
 
@@ -16,11 +17,13 @@ export class Editor {
   hovered: Pos | null = null;
   private canvas: HTMLCanvasElement;
   private onChange: () => void;
+  private sound: SoundFX | null;
 
-  constructor(canvas: HTMLCanvasElement, level: Level, onChange: () => void) {
+  constructor(canvas: HTMLCanvasElement, level: Level, onChange: () => void, sound: SoundFX | null = null) {
     this.canvas = canvas;
     this.level = cloneLevel(level);
     this.onChange = onChange;
+    this.sound = sound;
     this.bindPointer();
     this.bindKeyboard();
   }
@@ -56,6 +59,7 @@ export class Editor {
           piece.color = COLORS[(cur + 1) % COLORS.length];
         } else {
           this.clearCell(p);
+          this.sound?.clear();
         }
         this.onChange();
         return;
@@ -63,6 +67,7 @@ export class Editor {
       const piece = pieceAt(this.level, p);
       if (!piece) {
         this.place(p, this.selectedType);
+        this.sound?.place();
       } else if (piece.type === 'mirror' || piece.type === 'prism' || piece.type === 'lens') {
         piece.rotation = normalizeRotation(piece.rotation + 1);
       } else if (piece.type === 'rune') {
@@ -70,6 +75,7 @@ export class Editor {
         const cur = dirs.indexOf((piece.dir ?? 'right') as typeof dirs[number]);
         piece.dir = dirs[(cur + 1) % 4];
       }
+      this.sound?.rotate();
       this.onChange();
     });
     this.canvas.addEventListener('pointermove', (e) => {
@@ -93,6 +99,7 @@ export class Editor {
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         this.clearCell(sel);
+        this.sound?.clear();
         this.onChange();
         return;
       }

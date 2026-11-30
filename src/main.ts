@@ -1,6 +1,7 @@
 import { listStarterLevels, loadStarterLevelByIndex, parseLevelJson } from './engine';
 import { Game } from './ui/game';
 import { Editor, EDITOR_PALETTE } from './ui/editor';
+import { SoundFX } from './ui/sound';
 
 const app = document.getElementById('app');
 if (app) {
@@ -19,6 +20,7 @@ if (app) {
       <button id="reset-btn" type="button">Reset</button>
       <button id="next-btn" type="button">Next</button>
       <button id="edit-btn" type="button">Edit</button>
+      <button id="mute-btn" type="button" aria-label="Toggle sound">Sound: on</button>
     </div>
     <div class="toolbar editor-toolbar hidden">
       <span class="editor-label">Piece:</span>
@@ -52,6 +54,7 @@ const hintBtn = document.getElementById('hint-btn');
 const resetBtn = document.getElementById('reset-btn');
 const nextBtn = document.getElementById('next-btn');
 const editBtn = document.getElementById('edit-btn');
+const muteBtn = document.getElementById('mute-btn');
 const editorToolbar = document.querySelector('.editor-toolbar');
 const paletteEl = document.getElementById('palette');
 const exportBtn = document.getElementById('export-btn');
@@ -63,6 +66,7 @@ const winStats = document.getElementById('win-stats');
 const winNext = document.getElementById('win-next');
 const hintPanel = document.getElementById('hint-panel');
 
+const sound = new SoundFX();
 const levels = listStarterLevels();
 let levelIndex = 0;
 let startTime = performance.now();
@@ -112,7 +116,7 @@ function loadLevel(index: number) {
   if (game) {
     game.loadLevel(level);
   } else if (canvas) {
-    game = new Game(canvas, level, updateHud);
+    game = new Game(canvas, level, updateHud, sound);
   }
   if (editor) editor.loadLevel(level);
   updateHud();
@@ -130,7 +134,7 @@ function setMode(next: 'play' | 'edit') {
   hintPanel?.classList.add('hidden');
   if (isEdit) {
     if (!editor && canvas) {
-      editor = new Editor(canvas, game?.state.level ?? loadStarterLevelByIndex(levelIndex)!, () => updateEditorStatus());
+      editor = new Editor(canvas, game?.state.level ?? loadStarterLevelByIndex(levelIndex)!, () => updateEditorStatus(), sound);
     }
     if (editor && game) editor.loadLevel(game.state.level);
     renderPalette();
@@ -207,6 +211,10 @@ if (canvas && levels.length > 0) {
     picker.addEventListener('change', () => loadLevel(Number(picker.value)));
   }
   hintBtn?.addEventListener('click', () => toggleHint());
+  muteBtn?.addEventListener('click', () => {
+    sound.muted = !sound.muted;
+    if (muteBtn) muteBtn.textContent = sound.muted ? 'Sound: off' : 'Sound: on';
+  });
   resetBtn?.addEventListener('click', () => {
     game?.reset();
     startTime = performance.now();
@@ -232,6 +240,7 @@ if (canvas && levels.length > 0) {
     const hint = game.state.level.hint;
     if (hintPanel.classList.contains('hidden')) {
       hintPanel.textContent = hint ?? 'No hint available for this level.';
+      sound.hint();
       hintPanel.classList.remove('hidden');
     } else {
       hintPanel.classList.add('hidden');
@@ -241,10 +250,14 @@ if (canvas && levels.length > 0) {
   loadLevel(0);
 
   const resize = () => {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
   };
   window.addEventListener('resize', resize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resize).observe(canvas);
+  }
   resize();
 
   const frame = (t: number) => {

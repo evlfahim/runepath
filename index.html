@@ -34,7 +34,28 @@
       .editor-status.ok { background: rgba(85,255,153,0.12); color: #55ff99; border: 1px solid rgba(85,255,153,0.3); }
       .editor-status.error { background: rgba(255,85,102,0.12); color: #ff5566; border: 1px solid rgba(255,85,102,0.3); }
       .hidden { display: none !important; }
-      .hint-panel { width: min(92vw, 720px); background: #141830; border: 1px solid #2a3157; border-radius: 10px; padding: 10px 14px; color: #c8d0f0; font-size: 13px; }
+      .hint-panel { width: min(92vw, 720px); background: #141830; border: 1px solid #2a3157; border-radius: 10px; padding: 10px 14px; color: #c8d0f0; font-size: 13px; animation: fadeIn 0.25s ease; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes winPop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+      .win-card { animation: winPop 0.4s ease; }
+      .win-overlay { animation: fadeIn 0.2s ease; }
+      button { transition: transform 0.08s ease, background 0.15s ease; }
+      button:active { transform: scale(0.95); }
+      @media (max-width: 640px) {
+        #app { padding: 10px; gap: 8px; }
+        .hud { width: 96vw; flex-direction: column; gap: 4px; align-items: flex-start; }
+        .hud h1 { font-size: 18px; }
+        .stats { font-size: 12px; gap: 10px; }
+        .stage { width: 96vw; height: min(60vh, 96vw); }
+        .toolbar, .editor-toolbar, .editor-status, .hint-panel { width: 96vw; }
+        .toolbar { flex-wrap: wrap; }
+        .toolbar button, .toolbar select { padding: 8px 12px; font-size: 14px; min-height: 40px; }
+        .hint { font-size: 11px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hint-panel, .win-card, .win-overlay { animation: none; }
+        button { transition: none; }
+      }
     </style>
   </head>
   <body>

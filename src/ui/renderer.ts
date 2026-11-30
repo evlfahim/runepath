@@ -101,13 +101,13 @@ function drawRune(ctx: CanvasRenderingContext2D, piece: Piece, m: RenderMetrics,
   ctx.restore();
 }
 
-function drawTarget(ctx: CanvasRenderingContext2D, piece: Piece, m: RenderMetrics, hit: boolean) {
+function drawTarget(ctx: CanvasRenderingContext2D, piece: Piece, m: RenderMetrics, hit: boolean, time: number) {
   const { x, y } = cellToPixel(m, piece.pos);
   const r = m.cell * 0.36;
   const color = beamColor(piece.color ?? 'white');
   ctx.save();
   ctx.shadowColor = color;
-  ctx.shadowBlur = hit ? 22 : 8;
+  ctx.shadowBlur = hit ? 20 + 8 * Math.sin(time * Math.PI * 2) : 8;
   ctx.strokeStyle = color;
   ctx.lineWidth = Math.max(2, m.cell * 0.09);
   ctx.beginPath();
@@ -189,7 +189,7 @@ function drawWall(ctx: CanvasRenderingContext2D, piece: Piece, m: RenderMetrics)
   ctx.restore();
 }
 
-function drawBeam(ctx: CanvasRenderingContext2D, path: Pos[], color: string, m: RenderMetrics) {
+function drawBeam(ctx: CanvasRenderingContext2D, path: Pos[], color: string, m: RenderMetrics, time: number) {
   if (path.length < 2) return;
   ctx.save();
   ctx.strokeStyle = color;
@@ -197,7 +197,7 @@ function drawBeam(ctx: CanvasRenderingContext2D, path: Pos[], color: string, m: 
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.shadowColor = color;
-  ctx.shadowBlur = 16;
+  ctx.shadowBlur = 14 + 6 * Math.sin(time * Math.PI * 2);
   ctx.beginPath();
   const start = cellToPixel(m, path[0]);
   ctx.moveTo(start.x, start.y);
@@ -207,6 +207,24 @@ function drawBeam(ctx: CanvasRenderingContext2D, path: Pos[], color: string, m: 
   }
   ctx.stroke();
   ctx.shadowBlur = 0;
+  // flowing energy pulse along the beam
+  const total = path.length - 1;
+  if (total > 0) {
+    const t = (time * 1.6) % 1;
+    const seg = Math.min(total - 1, Math.floor(t * total));
+    const frac = t * total - seg;
+    const a = cellToPixel(m, path[seg]);
+    const b = cellToPixel(m, path[seg + 1]);
+    const px = a.x + (b.x - a.x) * frac;
+    const py = a.y + (b.y - a.y) * frac;
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(2, m.cell * 0.09), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
   ctx.strokeStyle = 'rgba(255,255,255,0.9)';
   ctx.lineWidth = Math.max(1.5, m.cell * 0.05);
   ctx.stroke();
@@ -250,14 +268,14 @@ export function render(
   // beams under pieces
   if (trace) {
     for (const beam of trace.beams) {
-      drawBeam(ctx, beam.path, beamColor(beam.color), m);
+      drawBeam(ctx, beam.path, beamColor(beam.color), m, options.time ?? 0);
     }
   }
 
   for (const piece of level.pieces) {
     switch (piece.type) {
       case 'rune': drawRune(ctx, piece, m, options.time ?? 0); break;
-      case 'target': drawTarget(ctx, piece, m, hitTargetIds.has(piece.id ?? '')); break;
+      case 'target': drawTarget(ctx, piece, m, hitTargetIds.has(piece.id ?? ''), options.time ?? 0); break;
       case 'mirror': drawMirror(ctx, piece, m); break;
       case 'prism': drawPrism(ctx, piece, m); break;
       case 'lens': drawLens(ctx, piece, m); break;

@@ -4,6 +4,7 @@
 import type { Level, Piece, Pos } from '../engine';
 import { cloneLevel, pieceAt, traceLevel, normalizeRotation } from '../engine';
 import { computeMetrics, render } from './renderer';
+import type { SoundFX } from './sound';
 
 export const ROTATABLE = new Set(['mirror', 'prism', 'lens', 'rune']);
 
@@ -19,12 +20,14 @@ export class Game {
   state: GameState;
   private canvas: HTMLCanvasElement;
   private onChange: () => void;
+  private sound: SoundFX | null;
 
   private initial: Level;
 
-  constructor(canvas: HTMLCanvasElement, level: Level, onChange: () => void) {
+  constructor(canvas: HTMLCanvasElement, level: Level, onChange: () => void, sound: SoundFX | null = null) {
     this.canvas = canvas;
     this.onChange = onChange;
+    this.sound = sound;
     this.initial = cloneLevel(level);
     this.state = {
       level: cloneLevel(level),
@@ -122,6 +125,7 @@ export class Game {
       piece.rotation = normalizeRotation(piece.rotation + dir);
     }
     this.state.moves += 1;
+    this.sound?.rotate();
   }
 
   reset() {
