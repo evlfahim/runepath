@@ -5,3 +5,4 @@
 - 2026-11-30 Step 4 done: Level loading/validation in src/engine/levels.ts: STARTER_LEVELS (4 solvable levels: First Light, Bend, Mirror Maze, Two Runes), listStarterLevels/loadStarterLevel/loadStarterLevelByIndex/slugify, parseLevelJson (JSON parse + validate), loadLevelJson. Exported via engine barrel. Added tests/levels.test.ts (7 tests). Verified: tsc --noEmit clean, vitest 22/22 passing.
 - 2026-11-30 11:33 Step 4 done: Step 4 done: added src/engine/levels.ts with 4 validated starter levels (First Light, Bend, Mirror Maze, Two Runes), slugify/listStarterLevels/loadStarterLevel/loadStarterLevelByIndex, parseLevelJson (JSON parse + validation) and loadLevelJson; exported via engine barrel; added tests/levels.test.ts (7 tests). Verified tsc --noEmit clean and vitest 22/22 passing.
 - 2026-11-30 11:47 Step 5 attempt 1 not finished: the model stopped using the tools
+- 2026-11-30 11:56 Step 5 attempt 2 not finished: the model stopped using the tools
