@@ -46,8 +46,10 @@ describe('raytrace extended', () => {
     expect(res.beams[0].status).toBe('hit');
   });
 
-  it('loop detection: mirrors bouncing beam returns loop status', () => {
-    // closed mirror loop: right -> up -> left -> down -> right ...
+  it('closed mirror ring sends the beam back into its own rune (blocked)', () => {
+    // right -> up -> left -> down -> right, which re-enters the rune cell at (1,2).
+    // Every piece maps directions one-to-one, so a beam can never cycle without
+    // returning to its rune; the 'loop' status is only a step-limit guard.
     const level = baseLevel([
       { type: 'rune', pos: { x: 1, y: 2 }, rotation: 0, color: 'red', dir: 'right' },
       { type: 'mirror', pos: { x: 3, y: 2 }, rotation: 0 },
@@ -56,7 +58,22 @@ describe('raytrace extended', () => {
       { type: 'mirror', pos: { x: 0, y: 2 }, rotation: 1 },
     ]);
     const res = traceLevel(level);
+    expect(res.beams[0].status).toBe('blocked');
+    expect(res.beams[0].path[res.beams[0].path.length - 1]).toEqual({ x: 1, y: 2 });
+    expect(res.beams[0].path).toHaveLength(11);
+  });
+
+  it('step limit guard reports loop on very long paths', () => {
+    // Unvalidated level wider than the step limit (MAX_STEPS = 1000).
+    const level = baseLevel(
+      [{ type: 'rune', pos: { x: 0, y: 0 }, rotation: 0, color: 'red', dir: 'right' }],
+      1500,
+      1,
+    );
+    const res = traceLevel(level);
     expect(res.beams[0].status).toBe('loop');
+    expect(res.beams[0].path).toHaveLength(1001);
+    expect(res.complete).toBe(false);
   });
 
   it('beam blocked by another rune', () => {
